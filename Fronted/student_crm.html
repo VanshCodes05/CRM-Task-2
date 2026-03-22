@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vansh CRM Student Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #07111f;
+      --bg-soft: rgba(255,255,255,0.06);
+      --bg-card: rgba(14, 24, 44, 0.62);
+      --stroke: rgba(255,255,255,0.12);
+      --text: #eaf2ff;
+      --muted: #9db0d3;
+      --cyan: #3ce7ff;
+      --blue: #5b7cff;
+      --purple: #b05cff;
+      --pink: #ff5cd6;
+      --green: #3bf7a3;
+      --yellow: #ffd166;
+      --red: #ff6b7a;
+      --shadow: 0 0 30px rgba(91,124,255,0.18), 0 0 60px rgba(176,92,255,0.1);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, Poppins, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(176,92,255,0.18), transparent 22%),
+        radial-gradient(circle at 80% 10%, rgba(60,231,255,0.16), transparent 22%),
+        radial-gradient(circle at 50% 90%, rgba(91,124,255,0.16), transparent 30%),
+        linear-gradient(160deg, #030712 0%, #07111f 45%, #020817 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .cursor-glow {
+      position: fixed;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(60,231,255,0.18), rgba(176,92,255,0.08), transparent 65%);
+      transform: translate(-50%, -50%);
+      z-index: 0;
+      filter: blur(8px);
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .loader {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #050b14, #0a1326);
+      display: grid;
+      place-items: center;
+      z-index: 9999;
+      transition: opacity .5s ease, visibility .5s ease;
+    }
+    .loader.hide { opacity: 0; visibility: hidden; }
+    .loader-box {
+      text-align: center;
+    }
+    .loader-ring {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,.08);
+      border-top-color: var(--cyan);
+      border-right-color: var(--purple);
+      box-shadow: 0 0 25px rgba(60,231,255,.2);
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+    .loader-text {
+      letter-spacing: 4px;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: uppercase;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 24px;
+      border-right: 1px solid var(--stroke);
+      background: rgba(7,17,31,0.45);
+      backdrop-filter: blur(18px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .brand-logo {
+      width: 58px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--cyan), var(--blue), var(--purple));
+      box-shadow: 0 0 24px rgba(91,124,255,0.35);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: white;
+    }
+    .brand h1 {
+      font-size: 1.15rem;
+      margin: 0;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    .nav {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .nav a, .nav button {
+      width: 100%;
+      border: 1px solid transparent;
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      text-decoration: none;
+      padding: 14px 16px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: .25s ease;
+      cursor: pointer;
+      font-size: .95rem;
+    }
+    .nav a:hover, .nav button:hover, .nav .active {
+      transform: translateX(4px);
+      border-color: rgba(60,231,255,0.3);
+      background: linear-gradient(90deg, rgba(60,231,255,0.14), rgba(176,92,255,0.12));
+      box-shadow: 0 0 20px rgba(60,231,255,.08);
+    }
+
+    .side-card {
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow);
+    }
+    .side-card h3 { margin: 0 0 10px; font-size: 1rem; }
+    .side-card p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+
+    .main {
+      padding: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .title-wrap h2 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      margin: 0;
+      font-family: Poppins, sans-serif;
+    }
+    .title-wrap p {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .btn {
+      border: 1px solid rgba(255,255,255,0.12);
+      color: white;
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      cursor: pointer;
+      transition: .25s ease;
+      font-weight: 600;
+    }
+    .btn:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 0 18px rgba(60,231,255,.16);
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, rgba(60,231,255,0.22), rgba(176,92,255,0.22));
+      border-color: rgba(60,231,255,0.3);
+      box-shadow: 0 0 24px rgba(176,92,255,.18);
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 1.5fr .8fr .8fr auto;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding: 16px;
+    }
+    .input, .select {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      outline: none;
+    }
+    .input::placeholder { color: #8fa3c9; }
+    .select option { background: #0f172a; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .card {
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: .3s ease;
+    }
+    .card:hover { transform: translateY(-4px); }
+    .card::before {
+      content: "";
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      top: -40px;
+      right: -30px;
+      background: radial-gradient(circle, rgba(60,231,255,.22), transparent 70%);
+    }
+    .card .label { color: var(--muted); font-size: .92rem; }
+    .card .value { font-size: 2rem; font-weight: 800; margin: 8px 0 6px; }
+    .card .sub { color: #bfd1f0; font-size: .9rem; }
+
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .chart-card {
+      padding: 18px;
+      min-height: 340px;
+    }
+    .chart-card h3 { margin: 0 0 14px; font-size: 1rem; }
+    .chart-wrap {
+      position: relative;
+      height: 260px;
+    }
+
+    .table-card {
+      padding: 18px;
+      overflow: hidden;
+    }
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .table-header h3 { margin: 0; }
+    .table-wrap {
+      overflow: auto;
+      border-radius: 18px;
+      border: 1px solid rgba(60,231,255,0.12);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1100px;
+      background: rgba(255,255,255,0.02);
+    }
+    th, td {
+      padding: 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: .93rem;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: rgba(9,18,34,0.95);
+      backdrop-filter: blur(10px);
+      color: #d7e4ff;
+      z-index: 1;
+    }
+    tbody tr {
+      transition: .2s ease;
+    }
+    tbody tr:hover {
+      background: linear-gradient(90deg, rgba(60,231,255,0.06), rgba(176,92,255,0.05));
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: .82rem;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,.09);
+      white-space: nowrap;
+    }
+    .paid, .safe, .excellent { background: rgba(59,247,163,.12); color: #8affd0; }
+    .pending, .risk, .average { background: rgba(255,107,122,.12); color: #ff97a3; }
+    .good { background: rgba(255,209,102,.12); color: #ffe3a2; }
+
+    .icon-btn {
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: .2s ease;
+      margin-right: 6px;
+    }
+    .icon-btn:hover { transform: translateY(-2px); }
+
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .page-controls { display: flex; gap: 10px; }
+    .page-info { color: var(--muted); font-size: .92rem; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(1,4,10,.6);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 18px;
+    }
+    .modal.show { display: flex; }
+    .modal-content {
+      width: min(900px, 100%);
+      padding: 22px;
+      border-radius: 26px;
+      background: rgba(8,16,31,.9);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 0 50px rgba(91,124,255,.25);
+      animation: popup .25s ease;
+    }
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+    .label {
+      display: block;
+      margin-bottom: 8px;
+      color: #d6e2fa;
+      font-size: .9rem;
+      font-weight: 600;
+    }
+
+    .chatbot {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.12);
+      background: linear-gradient(135deg, rgba(60,231,255,0.28), rgba(176,92,255,0.28));
+      box-shadow: 0 0 24px rgba(176,92,255,.24);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 10;
+      font-size: 1.4rem;
+      animation: float 2.5s ease-in-out infinite;
+    }
+
+    .mini-note {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes popup {
+      from { transform: translateY(18px) scale(.98); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    @media (max-width: 1180px) {
+      .cards, .charts { grid-template-columns: repeat(2, 1fr); }
+      .search-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        position: relative;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--stroke);
+      }
+      .cards, .charts, .form-grid, .search-row { grid-template-columns: 1fr; }
+      .main { padding: 16px; }
+      .sidebar { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loader" id="loader">
+    <div class="loader-box">
+      <div class="loader-ring"></div>
+      <div class="loader-text">Initializing Vansh CRM</div>
+    </div>
+  </div>
+
+  <canvas id="particles"></canvas>
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">Vansh</div>
+        <div>
+          <h1>Vansh CRM</h1>
+          <p>Student Intelligence Suite</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="#dashboard" class="active">⚡ Dashboard</a>
+        <a href="#analytics">📈 Analytics</a>
+        <a href="#students">🎓 Students</a>
+        <button id="openModalBtn">➕ Add Student</button>
+      </nav>
+
+      <div class="side-card">
+        <h3>AI Risk Engine</h3>
+        <p>Students with low attendance, pending fees, or average performance are automatically flagged as risk by the simulation engine.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="topbar" id="dashboard">
+        <div class="title-wrap">
+          <h2>Futuristic Student CRM Dashboard</h2>
+          <p>Manage 100 student records with smart analytics, search, filters, and AI-based risk prediction.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="exportBtn">Export JSON</button>
+          <button class="btn primary" id="addStudentTopBtn">Add New Student</button>
+        </div>
+      </section>
+
+      <section class="search-row glass">
+        <input id="searchInput" class="input" type="text" placeholder="Search by ID, name, email, course, phone..." />
+        <select id="courseFilter" class="select">
+          <option value="all">All Courses</option>
+        </select>
+        <select id="performanceFilter" class="select">
+          <option value="all">All Performance</option>
+          <option value="Excellent">Excellent</option>
+          <option value="Good">Good</option>
+          <option value="Average">Average</option>
+        </select>
+        <button class="btn primary" id="resetFilters">Reset</button>
+      </section>
+
+      <section class="cards">
+        <div class="card glass">
+          <div class="label">Total Students</div>
+          <div class="value" id="totalStudentsCard">0</div>
+          <div class="sub">Active in CRM database</div>
+        </div>
+        <div class="card glass">
+          <div class="label">Fees Pending</div>
+          <div class="value" id="feesPendingCard">0</div>
+          <div class="sub">Require payment follow-up</div>
+        </div>
+        <div class="card glass">
+          <div class="label">Top Performers</div>
+          <div class="value" id="topPerformersCard">0</div>
+          <div class="sub">Excellent performance category</div>
+        </div>
+        <div class="card glass">
+          <div class="label">Risk Students</div>
+          <div class="value" id="riskStudentsCard">0</div>
+          <div class="sub">AI flagged attention needed</div>
+        </div>
+      </section>
+
+      <section class="charts" id="analytics">
+        <div class="chart-card glass">
+          <h3>Fees Status Distribution</h3>
+          <div class="chart-wrap"><canvas id="feesChart"></canvas></div>
+        </div>
+        <div class="chart-card glass">
+          <h3>Attendance Trend</h3>
+          <div class="chart-wrap"><canvas id="attendanceChart"></canvas></div>
+        </div>
+        <div class="chart-card glass">
+          <h3>Course-wise Students</h3>
+          <div class="chart-wrap"><canvas id="courseChart"></canvas></div>
+        </div>
+      </section>
+
+      <section class="table-card glass" id="students">
+        <div class="table-header">
+          <h3>Student Records</h3>
+          <div class="page-info" id="recordInfo">Showing 0 records</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Course</th>
+                <th>Year/Sem</th>
+                <th>Attendance</th>
+                <th>Fees</th>
+                <th>Performance</th>
+                <th>AI Prediction</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <div class="page-info" id="pageIndicator">Page 1</div>
+          <div class="page-controls">
+            <button class="btn" id="prevPageBtn">Previous</button>
+            <button class="btn" id="nextPageBtn">Next</button>
+          </div>
+        </div>
+        <div class="mini-note">AI prediction logic (simulation): Safe if attendance ≥ 75%, fees paid, and performance is Good/Excellent. Otherwise flagged as Risk.</div>
+      </section>
+    </main>
+  </div>
+
+  <button class="chatbot" id="chatbotBtn" title="AI Assistant">🤖</button>
+
+  <div class="modal" id="studentModal">
+    <div class="modal-content">
+      <div class="modal-top">
+        <div>
+          <h3 id="modalTitle" style="margin:0;">Add Student</h3>
+          <p style="margin:6px 0 0; color: var(--muted);">Manage student details in a futuristic AI-style popup form.</p>
+        </div>
+        <button class="btn" id="closeModalBtn">Close</button>
+      </div>
+
+      <form id="studentForm">
+        <div class="form-grid">
+          <div>
+            <label class="label">Student ID</label>
+            <input class="input" name="studentId" required />
+          </div>
+          <div>
+            <label class="label">Name</label>
+            <input class="input" name="name" required />
+          </div>
+          <div>
+            <label class="label">Email</label>
+            <input class="input" type="email" name="email" required />
+          </div>
+          <div>
+            <label class="label">Phone</label>
+            <input class="input" name="phone" required />
+          </div>
+          <div>
+            <label class="label">Course</label>
+            <select class="select" name="course" required></select>
+          </div>
+          <div>
+            <label class="label">Year / Semester</label>
+            <input class="input" name="yearSemester" required />
+          </div>
+          <div>
+            <label class="label">Attendance %</label>
+            <input class="input" type="number" min="0" max="100" name="attendance" required />
+          </div>
+          <div>
+            <label class="label">Fees Status</label>
+            <select class="select" name="feesStatus" required>
+              <option value="Paid">Paid</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">Performance</label>
+            <select class="select" name="performance" required>
+              <option value="Excellent">Excellent</option>
+              <option value="Good">Good</option>
+              <option value="Average">Average</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">AI Prediction</label>
+            <input class="input" name="prediction" readonly />
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:18px;">
+          <button type="button" class="btn" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn primary">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const courses = ["BCA", "BBA", "B.Tech CSE", "B.Tech ECE", "MBA", "MCA", "B.Com", "BA", "B.Sc IT", "Diploma CS"];
+    const firstNames = ["Aarav","Vivaan","Aditya","Vihaan","Arjun","Reyansh","Muhammad","Sai","Krishna","Ishaan","Anaya","Siya","Aadhya","Myra","Aarohi","Diya","Ira","Navya","Kavya","Saanvi","Ritik","Shagun","Priya","Rahul","Kunal","Nisha","Sneha","Tanya","Riya","Sakshi"];
+    const lastNames = ["Sharma","Verma","Gupta","Singh","Khan","Mehta","Patel","Yadav","Malik","Saini","Chauhan","Arora","Jain","Agarwal","Rao","Kumar","Joshi","Bansal","Mishra","Kapoor"];
+
+    let students = [];
+
+// LOAD DATA FROM BACKEND
+async function loadStudents() {
+  const res = await fetch("http://localhost:5001/students");
+  const data = await res.json();
+  students = data;
+  filteredStudents = [...students];
+  updateCards();
+  renderTable();
+  updateCharts();
+}
+
+loadStudents();
+    let filteredStudents = [];
+    let currentPage = 1;
+    const rowsPerPage = 10;
+    let editingId = null;
+    let feesChart, attendanceChart, courseChart;
+
+    const el = (id) => document.getElementById(id);
+
+    function generateStudents(count = 100) {
+      const list = [];
+      for (let i = 1; i <= count; i++) {
+        const first = firstNames[Math.floor(Math.random() * firstNames.length)];
+        const last = lastNames[Math.floor(Math.random() * lastNames.length)];
+        const course = courses[Math.floor(Math.random() * courses.length)];
+        const attendance = Math.floor(Math.random() * 41) + 55;
+        const feesStatus = Math.random() > 0.3 ? "Paid" : "Pending";
+        const performance = attendance > 88 ? "Excellent" : attendance > 72 ? "Good" : "Average";
+        const prediction = getPrediction(attendance, feesStatus, performance);
+        const year = Math.floor(Math.random() * 4) + 1;
+        const sem = Math.floor(Math.random() * 8) + 1;
+        const id = `STU${String(i).padStart(3, '0')}`;
+        list.push({
+          studentId: id,
+          name: `${first} ${last}`,
+          email: `${first.toLowerCase()}.${last.toLowerCase()}${i}@studentmail.com`,
+          phone: `9${Math.floor(100000000 + Math.random() * 899999999)}`,
+          course,
+          yearSemester: `Year ${year} / Sem ${sem}`,
+          attendance,
+          feesStatus,
+          performance,
+          prediction
+        });
+      }
+      return list;
+    }
+
+    function getPrediction(attendance, feesStatus, performance) {
+      return attendance >= 75 && feesStatus === 'Paid' && performance !== 'Average' ? 'Safe' : 'Risk';
+    }
+
+    function populateSelects() {
+      const courseFilter = el('courseFilter');
+      const formCourse = document.querySelector('select[name="course"]');
+      courses.forEach(course => {
+        const opt1 = document.createElement('option');
+        opt1.value = course;
+        opt1.textContent = course;
+        courseFilter.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = course;
+        opt2.textContent = course;
+        formCourse.appendChild(opt2);
+      });
+    }
+
+    function updateCards() {
+      el('totalStudentsCard').textContent = students.length;
+      el('feesPendingCard').textContent = students.filter(s => s.feesStatus === 'Pending').length;
+      el('topPerformersCard').textContent = students.filter(s => s.performance === 'Excellent').length;
+      el('riskStudentsCard').textContent = students.filter(s => s.prediction === 'Risk').length;
+    }
+
+    function applyFilters() {
+      const query = el('searchInput').value.toLowerCase().trim();
+      const course = el('courseFilter').value;
+      const perf = el('performanceFilter').value;
+
+      filteredStudents = students.filter(student => {
+        const matchesQuery = [student.studentId, student.name, student.email, student.phone, student.course]
+          .join(' ')
+          .toLowerCase()
+          .includes(query);
+
+        const matchesCourse = course === 'all' || student.course === course;
+        const matchesPerf = perf === 'all' || student.performance === perf;
+
+        return matchesQuery && matchesCourse && matchesPerf;
+      });
+
+      currentPage = 1;
+      renderTable();
+      updateCharts();
+    }
+
+    function renderTable() {
+      const tbody = el('studentTableBody');
+      tbody.innerHTML = '';
+
+      const start = (currentPage - 1) * rowsPerPage;
+      const pageRows = filteredStudents.slice(start, start + rowsPerPage);
+
+      pageRows.forEach(student => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${student.studentId}</td>
+          <td>${student.name}</td>
+          <td>${student.email}</td>
+          <td>${student.phone}</td>
+          <td>${student.course}</td>
+          <td>${student.yearSemester}</td>
+          <td>${student.attendance}%</td>
+          <td><span class="badge ${student.feesStatus.toLowerCase()}">${student.feesStatus}</span></td>
+          <td><span class="badge ${student.performance.toLowerCase()}">${student.performance}</span></td>
+          <td><span class="badge ${student.prediction.toLowerCase()}">${student.prediction}</span></td>
+          <td>
+            <button class="icon-btn" onclick="editStudent('${student.studentId}')">Edit</button>
+            <button class="icon-btn" onclick="deleteStudent('${student.studentId}')">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filteredStudents.length / rowsPerPage));
+      el('pageIndicator').textContent = `Page ${currentPage} of ${totalPages}`;
+      el('recordInfo').textContent = `Showing ${pageRows.length} of ${filteredStudents.length} filtered records`;
+      el('prevPageBtn').disabled = currentPage === 1;
+      el('nextPageBtn').disabled = currentPage === totalPages;
+    }
+
+    function destroyCharts() {
+      [feesChart, attendanceChart, courseChart].forEach(chart => chart && chart.destroy());
+    }
+
+    function updateCharts() {
+      destroyCharts();
+      const dataset = filteredStudents.length ? filteredStudents : students;
+
+      const paid = dataset.filter(s => s.feesStatus === 'Paid').length;
+      const pending = dataset.filter(s => s.feesStatus === 'Pending').length;
+
+      feesChart = new Chart(el('feesChart'), {
+        type: 'pie',
+        data: {
+          labels: ['Paid', 'Pending'],
+          datasets: [{ data: [paid, pending], borderWidth: 1 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#dce8ff' } }
+          }
+        }
+      });
+
+      const chunks = [];
+      const copy = [...dataset];
+      while (copy.length) chunks.push(copy.splice(0, 10));
+
+      const attendanceAverages = chunks.map((group, index) => ({
+        label: `Batch ${index + 1}`,
+        avg: Math.round(group.reduce((sum, s) => sum + Number(s.attendance), 0) / group.length)
+      }));
+
+      attendanceChart = new Chart(el('attendanceChart'), {
+        type: 'line',
+        data: {
+          labels: attendanceAverages.map(x => x.label),
+          datasets: [{
+            label: 'Avg Attendance %',
+            data: attendanceAverages.map(x => x.avg),
+            tension: 0.35,
+            fill: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              ticks: { color: '#dce8ff' },
+              grid: { color: 'rgba(255,255,255,0.08)' }
+            },
+            y: {
+              ticks: { color: '#dce8ff' },
+              grid: { color: 'rgba(255,255,255,0.08)' },
+              min: 0,
+              max: 100
+            }
+          },
+          plugins: {
+            legend: { labels: { color: '#dce8ff' } }
+          }
+        }
+      });
+
+      const courseCounts = courses.map(course => dataset.filter(s => s.course === course).length);
+
+      courseChart = new Chart(el('courseChart'), {
+        type: 'bar',
+        data: {
+          labels: courses,
+          datasets: [{
+            label: 'Students',
+            data: courseCounts,
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              ticks: { color: '#dce8ff' },
+              grid: { color: 'rgba(255,255,255,0.05)' }
+            },
+            y: {
+              ticks: { color: '#dce8ff' },
+              grid: { color: 'rgba(255,255,255,0.08)' },
+              beginAtZero: true
+            }
+          },
+          plugins: {
+            legend: { labels: { color: '#dce8ff' } }
+          }
+        }
+      });
+    }
+
+    function openModal(student = null) {
+      el('studentModal').classList.add('show');
+      const form = el('studentForm');
+
+      if (student) {
+        editingId = student.studentId;
+        el('modalTitle').textContent = 'Edit Student';
+        form.studentId.value = student.studentId;
+        form.name.value = student.name;
+        form.email.value = student.email;
+        form.phone.value = student.phone;
+        form.course.value = student.course;
+        form.yearSemester.value = student.yearSemester;
+        form.attendance.value = student.attendance;
+        form.feesStatus.value = student.feesStatus;
+        form.performance.value = student.performance;
+        form.prediction.value = student.prediction;
+      } else {
+        editingId = null;
+        el('modalTitle').textContent = 'Add Student';
+        form.reset();
+        form.prediction.value = 'Safe';
+      }
+    }
+
+    function closeModal() {
+      el('studentModal').classList.remove('show');
+    }
+
+    window.editStudent = function(id) {
+      const student = students.find(s => s.studentId === id);
+      if (student) openModal(student);
+    };
+
+    window.deleteStudent = function(id) {
+      students = students.filter(s => s.studentId !== id);
+      applyFilters();
+      updateCards();
+    };
+
+    async function saveStudent(e) {
+      e.preventDefault();
+      const form = e.target;
+      const attendance = Number(form.attendance.value);
+      const prediction = getPrediction(attendance, form.feesStatus.value, form.performance.value);
+
+      const payload = {
+        studentId: form.studentId.value.trim(),
+        name: form.name.value.trim(),
+        email: form.email.value.trim(),
+        phone: form.phone.value.trim(),
+        course: form.course.value,
+        yearSemester: form.yearSemester.value.trim(),
+        attendance,
+        feesStatus: form.feesStatus.value,
+        performance: form.performance.value,
+        prediction
+      };
+
+      await fetch("http://127.0.0.1:5001/students", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+  });
+
+  // existing logic
+  students.unshift(payload);
+
+  closeModal();
+  updateCards();
+  applyFilters();
+}
+
+      if (editingId) {
+        const idx = students.findIndex(s => s.studentId === editingId);
+        if (idx !== -1) students[idx] = payload;
+      } else {
+        if (students.some(s => s.studentId === payload.studentId)) {
+          alert('Student ID already exists. Please use a unique ID.');
+          return;
+        }
+        students.unshift(payload);
+      }
+
+      closeModal();
+      updateCards();
+      applyFilters();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(students, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'students-data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function setupEvents() {
+      ['searchInput', 'courseFilter', 'performanceFilter'].forEach(id => {
+        el(id).addEventListener('input', applyFilters);
+        el(id).addEventListener('change', applyFilters);
+      });
+
+      el('resetFilters').addEventListener('click', () => {
+        el('searchInput').value = '';
+        el('courseFilter').value = 'all';
+        el('performanceFilter').value = 'all';
+        applyFilters();
+      });
+
+      el('prevPageBtn').addEventListener('click', () => {
+        if (currentPage > 1) {
+          currentPage--;
+          renderTable();
+        }
+      });
+
+      el('nextPageBtn').addEventListener('click', () => {
+        const totalPages = Math.max(1, Math.ceil(filteredStudents.length / rowsPerPage));
+        if (currentPage < totalPages) {
+          currentPage++;
+          renderTable();
+        }
+      });
+
+      [el('openModalBtn'), el('addStudentTopBtn')].forEach(btn =>
+        btn.addEventListener('click', () => openModal())
+      );
+
+      [el('closeModalBtn'), el('cancelModalBtn')].forEach(btn =>
+        btn.addEventListener('click', closeModal)
+      );
+
+      el('studentForm').addEventListener('submit', saveStudent);
+      el('exportBtn').addEventListener('click', exportJSON);
+
+      el('chatbotBtn').addEventListener('click', () =>
+        alert('Vansh CRM Assistant: Risk analysis active. Search, filter, edit, and manage student records with futuristic CRM controls.')
+      );
+
+      const form = el('studentForm');
+      ['attendance', 'feesStatus', 'performance'].forEach(name => {
+        form[name].addEventListener('input', () => {
+          form.prediction.value = getPrediction(
+            Number(form.attendance.value || 0),
+            form.feesStatus.value,
+            form.performance.value
+          );
+        });
+
+        form[name].addEventListener('change', () => {
+          form.prediction.value = getPrediction(
+            Number(form.attendance.value || 0),
+            form.feesStatus.value,
+            form.performance.value
+          );
+        });
+      });
+
+      window.addEventListener('click', (e) => {
+        if (e.target === el('studentModal')) closeModal();
+      });
+    }
+
+    function initParticles() {
+      const canvas = el('particles');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+
+      function resize() {
+        canvas.width = innerWidth;
+        canvas.height = innerHeight;
+        particles = Array.from({ length: innerWidth < 768 ? 40 : 80 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 2 + 0.5,
+          dx: (Math.random() - 0.5) * 0.35,
+          dy: (Math.random() - 0.5) * 0.35
+        }));
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.dx;
+          p.y += p.dy;
+          if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+          if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(180, 205, 255, 0.6)';
+          ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+
+      resize();
+      draw();
+      addEventListener('resize', resize);
+    }
+
+    function initCursorGlow() {
+      const glow = el('cursorGlow');
+      window.addEventListener('mousemove', (e) => {
+        glow.style.left = e.clientX + 'px';
+        glow.style.top = e.clientY + 'px';
+      });
+    }
+
+    function init() {
+      populateSelects();
+      students = generateStudents(100);
+      filteredStudents = [...students];
+      updateCards();
+      renderTable();
+      updateCharts();
+      setupEvents();
+      initParticles();
+      initCursorGlow();
+
+      setTimeout(() => el('loader').classList.add('hide'), 1200);
+    }
+
+    init();
+  </script>
+</body>
+</html>
